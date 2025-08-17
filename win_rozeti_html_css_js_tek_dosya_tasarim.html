@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🏆 Win Rozeti – Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0e0f14;           /* sayfa arka planı */
+      --panel:#14161d;        /* kart arka planı */
+      --chip:#1b1e27;         /* rozet arka planı */
+      --text:#e7e9ee;         /* birincil metin */
+      --muted:#9aa3b2;        /* ikincil metin */
+      --good:#b7ff2e;         /* pozitif */
+      --bad:#ff2d70;          /* negatif (ör. -4) */
+      --accent:#6c7ffc;       /* buton/odak */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1c1f2c55, transparent 60%),
+                  radial-gradient(900px 500px at 90% 110%, #251a2f66, transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      display:grid;
+      place-items:center;
+      padding:28px;
+    }
+    /* Kapsayıcı kart */
+    .card{
+      width:min(880px, 96vw);
+      background:linear-gradient(180deg, #171a22, #12141a);
+      border:1px solid #232633;
+      border-radius:calc(var(--radius) + 6px);
+      box-shadow:var(--shadow);
+      padding:24px;
+    }
+
+    .top{
+      display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+
+    /* BAĞLANTI GİRDİSİ */
+    .url-box{flex:1 1 320px; display:flex; gap:10px; align-items:center;}
+    .url-box input[type="url"]{
+      flex:1; outline:none; border:1px solid #2a2d39; border-radius:14px; padding:12px 14px;
+      background:#0f1117; color:var(--text); box-shadow: inset 0 0 0 1px #0a0b10;
+    }
+    .url-box button{padding:12px 14px; border:none; border-radius:14px; cursor:pointer; font-weight:700;
+      background:linear-gradient(180deg,#7d8dff,#5d6bff); color:#0b0c12; box-shadow:0 6px 18px rgba(108,127,252,.35)}
+
+    /* Kontrol anahtarları */
+    .controls{display:flex; flex-wrap:wrap; gap:10px}
+    .control{
+      display:flex; align-items:center; gap:8px; background: #0f1117; border:1px solid #242838;
+      padding:10px 12px; border-radius:14px; color:var(--muted);
+    }
+    .control input[type="number"]{
+      width:86px; background:transparent; border:none; color:var(--text); font-weight:700; outline:none;
+    }
+    .btn{ border:none; cursor:pointer; font-weight:700; border-radius:12px; padding:10px 14px; }
+    .btn.primary{ background:#202433; color:var(--text); }
+    .btn.accent{ background:linear-gradient(180deg,#6c7ffc,#4e60ff); color:#0b0c12; }
+    .btn.ghost{ background:#11131a; color:var(--muted); border:1px solid #242838 }
+
+    /* Win Rozeti (gönderdiğin görsele benzer) */
+    .badge-link{ text-decoration:none }
+    .badge{
+      display:inline-flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px;
+      background: linear-gradient(180deg, #202431, #161922);
+      border:1px solid #2b3041; box-shadow: 0 6px 16px rgba(0,0,0,.35);
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .badge:hover{ transform: translateY(-1px); border-color:#3a4158; box-shadow:0 10px 24px rgba(0,0,0,.45) }
+    .badge .trophy{ font-size:20px; line-height:0 }
+    .badge .label{ font-weight:800; letter-spacing:.15px; }
+    .badge .value{ font-weight:800; min-width:28px; text-align:right; }
+    .badge .sep{ opacity:.4 }
+    .badge .outof{ color:#c6ccd8; background:#2a2f40; padding:4px 8px; border-radius:8px; font-weight:700 }
+
+    .value.neg{ color: var(--bad) }
+    .value.pos{ color: #8df77d }
+    .value.zero{ color: #d9ddea }
+
+    /* sayaç çubuğu */
+    .timer{
+      height:6px; width:100%; background:#0e1016; border:1px solid #242838; border-radius:999px; overflow:hidden;
+      margin-top:14px;
+    }
+    .timer > i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#7d8dff,#4e60ff); }
+
+    .footer{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; color:var(--muted) }
+    .switch{ position:relative; width:58px; height:32px; background:#141825; border:1px solid #2a2f40; border-radius:999px; cursor:pointer }
+    .switch i{ position:absolute; top:3px; left:3px; width:26px; height:26px; background:#2c3144; border-radius:50%; transition:left .18s ease, background .18s ease }
+    .switch.active{ background:linear-gradient(180deg,#6c7ffc,#4e60ff); border-color:transparent }
+    .switch.active i{ left:29px; background:#0b0c12 }
+
+    .mini{ font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div class="url-box">
+        <input id="url" type="url" placeholder="Bağlantıyı yapıştır (https://...)" />
+        <button id="setUrl" aria-label="URL ayarla">Uygula</button>
+      </div>
+      <div class="controls">
+        <div class="control">
+          Hedef: <input id="target" type="number" min="1" value="5" />
+          <button class="btn ghost" id="applyTarget">Kaydet</button>
+        </div>
+        <div class="control">
+          Win: <input id="manualWin" type="number" value="0" />
+          <button class="btn primary" id="setWin">Ayarla</button>
+          <button class="btn accent" id="incWin">+1</button>
+          <button class="btn ghost" id="resetWin">Sıfırla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROZET -->
+    <a id="badgeLink" class="badge-link" href="#" target="_blank" rel="noreferrer noopener">
+      <div class="badge" id="badge" aria-label="win badge">
+        <span class="trophy">🏆</span>
+        <span class="label">Win</span>
+        <span class="value zero" id="currentVal">0</span>
+        <span class="sep">/</span>
+        <span class="outof" id="targetVal">5</span>
+      </div>
+    </a>
+
+    <div class="timer" aria-label="10 saniye gerisayım">
+      <i id="bar"></i>
+    </div>
+
+    <div class="footer">
+      <div style="display:flex; align-items:center; gap:10px">
+        <div id="switch" class="switch" title="/autowin true/false">
+          <i></i>
+        </div>
+        <strong id="autoText">/autowin false</strong>
+        <span class="mini">(Açıkken her 10 sn sonunda +1 win ekler)</span>
+      </div>
+      <span class="mini">Başlangıç değeri 0; değerleri üstten değiştirebilirsin.</span>
+    </div>
+  </div>
+
+  <script>
+    const el = (id)=>document.getElementById(id);
+    const currentValEl = el('currentVal');
+    const targetValEl  = el('targetVal');
+    const bar          = el('bar');
+    const switchEl     = el('switch');
+    const autoText     = el('autoText');
+    const badgeLink    = el('badgeLink');
+
+    let wins = 0;          // başlangıç 0
+    let target = 5;        // hedef
+    let autowin = false;   // /autowin
+
+    // Renk durumu
+    function paint(){
+      currentValEl.textContent = wins;
+      targetValEl.textContent  = target;
+      currentValEl.classList.remove('neg','pos','zero');
+      if(wins < 0) currentValEl.classList.add('neg');
+      else if(wins > 0) currentValEl.classList.add('pos');
+      else currentValEl.classList.add('zero');
+    }
+
+    // Bağlantı uygulama
+    el('setUrl').addEventListener('click',()=>{
+      const v = el('url').value.trim();
+      if(!v) return;
+      try{
+        const u = new URL(v);
+        badgeLink.href = u.toString();
+      }catch{ alert('Geçerli bir URL gir.'); }
+    });
+
+    // Hedef & win kontrolleri
+    el('applyTarget').addEventListener('click',()=>{
+      const v = Number(el('target').value);
+      if(Number.isFinite(v) && v > 0){ target = v; paint(); }
+    });
+
+    el('setWin').addEventListener('click',()=>{
+      const v = Number(el('manualWin').value);
+      if(Number.isFinite(v)){ wins = v; paint(); }
+    });
+
+    el('incWin').addEventListener('click',()=>{ wins++; paint(); });
+    el('resetWin').addEventListener('click',()=>{ wins = 0; paint(); });
+
+    // /autowin true/false anahtarı
+    function toggleAuto(force){
+      autowin = (typeof force === 'boolean') ? force : !autowin;
+      switchEl.classList.toggle('active', autowin);
+      autoText.textContent = `/autowin ${autowin? 'true' : 'false'}`;
+    }
+    switchEl.addEventListener('click',()=> toggleAuto());
+
+    // 10 sn sayaç -> +1 win
+    const PERIOD = 10000; // ms
+    let start = performance.now();
+    function loop(now){
+      // ilerleme
+      const elapsed = (now - start) % PERIOD;
+      const pct = Math.min(100, (elapsed / PERIOD) * 100);
+      bar.style.width = pct + '%';
+
+      // her döngü sonunda +1
+      if(autowin && elapsed < 16){
+        // yeni tur başı
+        // (tek tetikleme için küçük eşik)
+        wins++; paint();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // İlk boya
+    paint();
+
+    // Mini komut kısayolları (console): setWin(10), setTarget(7), auto(true)
+    window.setWin = (v)=>{ wins = Number(v)||0; paint(); };
+    window.setTarget = (v)=>{ target = Math.max(1, Number(v)||1); paint(); };
+    window.auto = (v)=> toggleAuto(Boolean(v));
+  </script>
+</body>
+</html>
